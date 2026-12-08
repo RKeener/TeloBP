@@ -4,6 +4,7 @@
 # The script takes the following arguments:
 # dataDir: The path to the data directory containing the fastq files to be analyzed. 
 #          OR the path to a single fastq file to be analyzed. set the --fileMode flag to indicate this.
+#          Files ending in .fastq, .fq, .fastq.gz or .fq.gz are read.
 # outputDir: The path to the output directory where the results will be saved.
 # --fileMode: Flag indicating that a single file is being analyzed.
 # --teloNP: Flag indicating that the teloNP analysis should be run instead of the teloBP analysis.
@@ -37,6 +38,9 @@ import TeloBP as teloBPPackage
 from TeloBP import *
 # from constants import errorReturns
 errorReturns = {"init": -1, "fusedRead": -10,"strandType": -20, "seqNotFound": -1000}
+# FASTQ file extensions that are read, plain and gzipped
+fastqExtensions = (".fastq", ".fq")
+gzFastqExtensions = tuple(ext + ".gz" for ext in fastqExtensions)
 
 # Note: with the spawn start method (Windows, macOS) every worker process imports this script again,
 # so module level code must not have side effects like creating files.
@@ -229,7 +233,7 @@ def run_analysis(dataDir, fileMode, teloNPIn, outputDir, save_graphs=False, targ
     if not fileMode:
         for root, dirs, files in os.walk(dataDir):
             for filename in files:
-                if filename.endswith(".gz") or filename.endswith(".fastq"):
+                if filename.endswith(fastqExtensions + gzFastqExtensions):
                     filenames.append(os.path.join(root, filename))
     else:
         filenames.append(dataDir)
@@ -245,7 +249,8 @@ def run_analysis(dataDir, fileMode, teloNPIn, outputDir, save_graphs=False, targ
         executor = ProcessPoolExecutor(max_workers=workersGlobal)
     try:
         for filename in filenames:
-            if not filename.endswith(".gz") and not filename.endswith(".fastq"):
+            if not filename.endswith(fastqExtensions + gzFastqExtensions):
+                print(f"Skipping {filename}: not a FASTQ file (expected one of {', '.join(fastqExtensions + gzFastqExtensions)})")
                 continue
 
             sampleKey = "_".join(filename.split("/")[-1].split("\\")[-1].split(".")[:-1]).replace(" ", "_")
@@ -255,7 +260,7 @@ def run_analysis(dataDir, fileMode, teloNPIn, outputDir, save_graphs=False, targ
             #file = os.path.join(root, filename)
             file = filename
             vprint(file)
-            if filename.endswith("fastq.gz"):
+            if filename.endswith(gzFastqExtensions):
                 with gzip.open(file,"rt") as handle:
                     records = SeqIO.parse(handle,"fastq")
                     for record in records:
@@ -263,7 +268,7 @@ def run_analysis(dataDir, fileMode, teloNPIn, outputDir, save_graphs=False, targ
                             continue
                         # print(record.id)
                         qnameTeloValues.append([record.id, record.seq])
-            elif filename.endswith("fastq"):
+            elif filename.endswith(fastqExtensions):
                 try:
                     for record in SeqIO.parse(file,"fastq"):
                         if targetQnames is not None and record.id not in targetQnames:

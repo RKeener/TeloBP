@@ -1,22 +1,4 @@
-biopython==1.85
-contourpy==1.3.1
-cycler==0.12.1
-dill==0.3.9
-fonttools==4.56.0
-kiwisolver==1.4.8
-matplotlib==3.10.1
-matplotlib-inline==0.1.7
-numpy==2.2.4
-packaging==24.2
-pandarallel==1.6.5
-pandas==2.2.3
-pillow==11.1.0
-psutil==7.0.0
-pyparsing==3.2.2
-python-dateutil==2.9.0.post0
-pytz==2025.1
-six==1.17.0
--e git+https://github.com/haydenji0731/TeloBP.git@18b272be20e3a670673cde126aaa9c98b5d0c003#egg=TeloBP
-traitlets==5.14.3
-tzdata==2025.2
-zipp==3.21.0
+biopython
+matplotlib
+numpy
+pandas

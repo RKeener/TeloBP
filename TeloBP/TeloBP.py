@@ -266,6 +266,12 @@ def getTeloBoundary(seq, isGStrand = None, compositionGStrand=[], compositionCSt
                   [0] + " Area", windowStep, boundaryPoint=boundaryPoint, pdfOut=pdf)
         # makeOffsetPlot(ntOffsets, composition, windowStep)
 
+    if boundaryPoint < 0:
+        # the secondary-search arithmetic (tempBoundary + secBoundary - telomereOffsetRE) can undershoot
+        # zero on reads with no measurable telomere; report that as "no boundary found", not as a length
+        logging.debug(f"Boundary point {boundaryPoint} is negative (no measurable telomere), returning init error")
+        return errorReturns["init"], isGStrand
+
     return boundaryPoint, isGStrand
 
 
